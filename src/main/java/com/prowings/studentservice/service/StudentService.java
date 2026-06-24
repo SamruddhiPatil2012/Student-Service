@@ -7,8 +7,10 @@ import com.prowings.studentservice.model.Student;
 import com.prowings.studentservice.repository.StudentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,6 +20,9 @@ import java.util.stream.Collectors;
 public class StudentService {
 
     private final StudentRepository studentRepository;
+
+    @Autowired
+    private RestTemplate restTemplate;
 
     // CREATE
     @Transactional
@@ -129,6 +134,13 @@ public class StudentService {
                 .createdAt(s.getCreatedAt())
                 .updatedAt(s.getUpdatedAt())
                 .build();
+    }
+
+    public String getStudentDetails() {
+        // Use the Eureka application name "STUDENT-SERVICE" instead of localhost
+
+        String response = restTemplate.getForObject("http://ENROLLMENT-SERVICE/api/enrollments/test",String.class);
+            return "Student Details :"+response;
     }
 }
 
