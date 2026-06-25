@@ -96,4 +96,9 @@ public class StudentController {
         log.info("Successfully deleted student ID: {}", id);
         return ResponseEntity.ok("Student deleted successfully");
     }
+
+    @GetMapping("/testCircuitBreaker")
+    public String testCircuitBreaker() {
+        return studentService.processStudentToTestCircuitBreaker();
+    }
 }

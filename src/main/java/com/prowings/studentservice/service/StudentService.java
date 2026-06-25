@@ -5,6 +5,7 @@ import com.prowings.studentservice.exception.StudentAlreadyExistsException;
 import com.prowings.studentservice.exception.StudentNotFoundException;
 import com.prowings.studentservice.model.Student;
 import com.prowings.studentservice.repository.StudentRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,5 +143,22 @@ public class StudentService {
         String response = restTemplate.getForObject("http://ENROLLMENT-SERVICE/api/enrollments/test",String.class);
             return "Student Details :"+response;
     }
+    @CircuitBreaker(
+            name = "enrollmentServiceCircuit",
+            fallbackMethod = "enrollmentFallback")
+    public String processStudentToTestCircuitBreaker() {
+
+        return restTemplate.getForObject(
+                "http://ENROLLMENT-SERVICE/api/enrollments/status",
+                String.class);
+    }
+
+    public String enrollmentFallback(Throwable ex) {
+        // Log the exception for debugging and visibility into failures
+        log.warn("EnrollmentFallback invoked due to: {}", ex.toString());
+
+        return "Enrollment Service is currently unavailable";
+    }
+
 }
 
